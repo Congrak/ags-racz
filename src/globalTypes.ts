@@ -25,3 +25,9 @@ export interface CalendarWeatherProps {
     temperature: number
     weatherCode: number
 }
+
+export interface CircularProgressProps {
+    value: number
+    size?: number
+    strokeWidth?: number
+}

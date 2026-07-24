@@ -1,15 +1,6 @@
-import { FormatTime, totalWorkspace, WeatherInfo } from "./globalTypes";
+import { FormatTime, IslandMode, totalWorkspace, WeatherInfo } from "./globalTypes";
 
 export const FORMAT_TIME: FormatTime = "%H:%M"
-
-export enum IslandMode {
-    Window = "window",
-    Calendar = "calendar",
-    Media = "media",
-    Menu = "menu",
-    Notifications = "notifications",
-    Clock = "clock",
-}
 
 export const TOTAL_WORKSPACES: totalWorkspace = 5
 
@@ -49,3 +40,5 @@ export const DEFAULT_WEATHER_INFO: WeatherInfo = { label: "—", iconName: "weat
 
 
 export const REFRESH_INTERVAL_MS: number = 20 * 60 * 1000
+
+export const MODE_CYCLE: IslandMode[] = ["idle", "menu", "media", "notifications"]

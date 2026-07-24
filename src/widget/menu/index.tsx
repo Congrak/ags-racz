@@ -1,3 +1,5 @@
+import { IdleMenu } from "../../modules/menu/idleMenu"
+
 export const Menu = () => {
-    return <label label="Menu" />
+    return <IdleMenu />
 }
