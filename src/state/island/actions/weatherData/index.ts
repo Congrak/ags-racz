@@ -1,6 +1,4 @@
 import { createState } from "ags"
+import type { WeatherData } from "../../../../globalTypes"
 
-export const [weatherData, setWeatherData] = createState<{
-    temperature: number
-    weatherCode: number
-} | null>(null)
+export const [weatherData, setWeatherData] = createState<WeatherData | null>(null)

@@ -1,19 +1,31 @@
-import Mpris from "gi://AstalMpris"
+import type Gdk from "gi://Gdk?version=4.0"
+import type Gio from "gi://Gio"
+import type Mpris from "gi://AstalMpris"
+import type NM from "gi://NM"
 
 export type FormatTime = string
 
-export type IslandMode = "idle" | "workspace" | "media" | "menu" | "notifications" | "launcher"
+/** Modes the user can stay in. */
+export type BaseMode = "idle" | "media" | "menu" | "notifications" | "portfolio" | "launcher" | "power"
 
-export type totalWorkspace = number
+/** Modes that show up for a moment and then go away. */
+export type TempMode = "workspace" | "osd" | "toast"
 
-export interface MediaManagerProps {
-    p: Mpris.Player
+export type IslandMode = BaseMode | TempMode
+
+export type MenuPage = "main" | "wifi" | "bluetooth" | "audio"
+
+export interface AppEntry {
+    readonly id: string
+    readonly name: string
+    readonly keywords: string
+    readonly appInfo: Gio.AppInfo
 }
 
 export interface DayInfo {
-    readonly label: string
     readonly date: number
     readonly isToday: boolean
+    readonly isCurrentMonth: boolean
 }
 
 export interface WeatherInfo {
@@ -21,13 +33,99 @@ export interface WeatherInfo {
     readonly iconName: string
 }
 
-export interface CalendarWeatherProps {
-    temperature: number
-    weatherCode: number
+export interface ForecastDay {
+    readonly label: string
+    readonly weatherCode: number
+    readonly max: number
+    readonly min: number
 }
 
-export interface CircularProgressProps {
-    value: number
-    size?: number
-    strokeWidth?: number
+export interface WeatherData {
+    readonly temperature: number
+    readonly weatherCode: number
+    readonly isDay: boolean
+    readonly forecast: readonly ForecastDay[]
+}
+
+export interface MediaInfo {
+    readonly player: Mpris.Player
+    readonly title: string
+    readonly artist: string
+    readonly cover: string
+    readonly playing: boolean
+    readonly length: number
+    readonly canNext: boolean
+    readonly canPrevious: boolean
+    readonly canSeek: boolean
+}
+
+export interface WifiInfo {
+    readonly enabled: boolean
+    readonly ssid: string | null
+    readonly iconName: string
+}
+
+export interface WifiNetwork {
+    readonly ssid: string
+    readonly strength: number
+    readonly iconName: string
+    readonly active: boolean
+    readonly known: boolean
+    readonly secured: boolean
+    readonly ap: NM.AccessPoint
+}
+
+export interface BatteryInfo {
+    readonly percent: number
+    readonly charging: boolean
+    readonly plugged: boolean
+    readonly iconName: string
+}
+
+export interface PortfolioPosition {
+    readonly id: string
+    readonly symbol: string
+    readonly currency: string
+    readonly quantity: number
+    readonly value: number
+    readonly totalRatio: number
+}
+
+export interface Portfolio {
+    readonly currency: string
+    readonly total: number
+    readonly cash: number
+    readonly dayChange: number
+    readonly dayRatio: number
+    readonly totalChange: number
+    readonly totalRatio: number
+    readonly positions: readonly PortfolioPosition[]
+    readonly updatedAt: string
+}
+
+export type PortfolioStatus = "loading" | "ready" | "verify" | "signin" | "setup" | "failed"
+
+export interface OsdInfo {
+    readonly iconName: string
+    readonly value: number
+}
+
+export interface NotificationAction {
+    readonly id: string
+    readonly label: string
+}
+
+export interface NotificationInfo {
+    readonly id: number
+    readonly appName: string
+    readonly summary: string
+    readonly body: string
+    readonly iconName: string
+    readonly texture: Gdk.Texture | null
+    readonly actions: readonly NotificationAction[]
+    readonly hasDefaultAction: boolean
+    readonly urgent: boolean
+    readonly transient: boolean
+    readonly timeout: number
+    readonly time: string
 }

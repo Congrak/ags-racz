@@ -1,0 +1,162 @@
+@use "./tokens" as *;
+
+window.Bar {
+  .card {
+    padding: 12px;
+    border-radius: $radius-m;
+    background-color: $surface;
+    color: $text;
+    box-shadow: none;
+  }
+
+  .calendar {
+    .day {
+      min-width: 30px;
+      min-height: 30px;
+      border-radius: 15px;
+      font-feature-settings: "tnum";
+    }
+
+    .outside {
+      color: rgba(255, 255, 255, 0.28);
+    }
+
+    .today {
+      background-color: $text;
+      color: $bg;
+      font-weight: 700;
+    }
+  }
+
+  .tile {
+    border-radius: $radius-m;
+    background-color: $surface;
+    transition: background-color $fast;
+
+    &.active {
+      background-color: $accent-fill;
+
+      .tile-subtitle {
+        color: rgba(255, 255, 255, 0.85);
+      }
+    }
+
+    .tile-main {
+      padding: 12px;
+      border-radius: $radius-m;
+    }
+
+    .tile-more {
+      padding: 0 12px;
+      border-radius: $radius-m;
+    }
+
+    button:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .tile-title {
+      font-weight: 600;
+    }
+
+    .tile-subtitle {
+      font-size: 11px;
+      color: $text-dim;
+    }
+  }
+
+  .slider-icon {
+    min-width: 32px;
+  }
+
+  .result {
+    padding: 8px 10px;
+    border-radius: $radius-s;
+
+    &:hover {
+      background-color: $surface;
+    }
+
+    &.selected {
+      background-color: $surface-hover;
+    }
+  }
+
+  .power-action {
+    min-width: 72px;
+    min-height: 72px;
+    border-radius: $radius-m;
+    background-color: $surface;
+
+    &:hover {
+      background-color: $surface-hover;
+    }
+
+    &.danger {
+      background-color: $danger;
+    }
+  }
+
+  .notification {
+    .notification-icon {
+      border-radius: $radius-s;
+      background-color: $surface;
+    }
+
+    .body {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    &.urgent .title {
+      color: $danger;
+    }
+
+    .action {
+      padding: 8px 12px;
+      border-radius: $radius-s;
+      background-color: $surface;
+
+      &:hover {
+        background-color: $surface-hover;
+      }
+    }
+  }
+
+  scrolledwindow .notification {
+    padding: 12px;
+    border-radius: $radius-m;
+    background-color: $surface;
+  }
+
+  .section {
+    padding: 4px 12px 0;
+  }
+
+  .empty {
+    padding: 18px 0;
+  }
+
+  .portfolio {
+    .gain {
+      color: $gain;
+    }
+
+    .loss {
+      color: $danger;
+    }
+
+    .position {
+      padding: 8px 12px 8px 0;
+    }
+
+    .try-again {
+      padding: 8px 16px;
+      border-radius: $radius-s;
+      background-color: $surface;
+
+      &:hover {
+        background-color: $surface-hover;
+      }
+    }
+  }
+}

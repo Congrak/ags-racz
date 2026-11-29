@@ -1,23 +1,12 @@
-import GLib from "gi://GLib"
+import { REFRESH_INTERVAL_MS, RETRY_INTERVAL_MS } from "../../constans"
 import { getWeather } from "../../service/openMateo"
-import { REFRESH_INTERVAL_MS } from "../../constans"
 import { setWeatherData } from "../../state/island/actions/weatherData"
 
-export const refreshWeather = async () => {
-    try {
-        const data = await getWeather()
-        setWeatherData({
-            temperature: data.current.temperature_2m,
-            weatherCode: data.current.weathercode,
-        })
-    } catch (error) {
-        console.log("Error fetching weather:", error)
-    }
+const refreshWeather = async () => {
+    const data = await getWeather()
+    // keep showing the last known weather when there is no connection
+    if (data) setWeatherData(data)
+    setTimeout(refreshWeather, data ? REFRESH_INTERVAL_MS : RETRY_INTERVAL_MS)
 }
 
 refreshWeather()
-
-GLib.timeout_add(GLib.PRIORITY_DEFAULT, REFRESH_INTERVAL_MS, () => {
-    refreshWeather()
-    return GLib.SOURCE_CONTINUE
-})

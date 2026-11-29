@@ -1,6 +1,4 @@
 import { createState } from "ags"
+import type { WifiInfo } from "../../../../globalTypes"
 
-export const [wifiState, setWifiState] = createState<{
-    enabled: boolean
-    ssid: string | null
-} | null>(null)
+export const [wifiState, setWifiState] = createState<WifiInfo | null>(null)

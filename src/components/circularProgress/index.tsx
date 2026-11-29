@@ -1,41 +1,54 @@
+import type { Accessor } from "ags"
+import { onCleanup } from "ags"
 import { Gtk } from "ags/gtk4"
-import { CircularProgressProps } from "../../globalTypes"
 
-export const CircularProgress = ({ value, size = 34, strokeWidth = 3 }: CircularProgressProps) => {
-    const radius = (size - strokeWidth) / 2
-    const center = size / 2
+interface CircularProgressProps {
+    /** 0 to 1 */
+    value: Accessor<number>
+    iconName: Accessor<string> | string
+    size?: number
+    strokeWidth?: number
+}
 
-    const draw = (_area: Gtk.DrawingArea, cr: any) => {
-        cr.setSourceRGBA(1, 1, 1, 0.15)
-        cr.setLineWidth(strokeWidth)
-        cr.arc(center, center, radius, 0, 2 * Math.PI)
-        cr.stroke()
+const TOP = -Math.PI / 2
+const FULL = 2 * Math.PI
 
-        const angle = (value / 100) * 2 * Math.PI
-        cr.setSourceRGBA(1, 1, 1, 1)
+export const CircularProgress = ({ value, iconName, size = 22, strokeWidth = 2.5 }: CircularProgressProps) => {
+    const draw = (_area: Gtk.DrawingArea, cr: any, width: number, height: number) => {
+        const radius = (Math.min(width, height) - strokeWidth) / 2
+        const amount = Math.min(1, Math.max(0, value.peek()))
+
         cr.setLineWidth(strokeWidth)
         cr.setLineCap(1)
-        cr.arc(center, center, radius, -Math.PI / 2, -Math.PI / 2 + angle)
+        cr.setSourceRGBA(1, 1, 1, 0.16)
+        cr.arc(width / 2, height / 2, radius, 0, FULL)
         cr.stroke()
+
+        if (amount > 0) {
+            cr.setSourceRGBA(1, 1, 1, 1)
+            cr.arc(width / 2, height / 2, radius, TOP, TOP + amount * FULL)
+            cr.stroke()
+        }
+        cr.$dispose()
     }
 
     return (
-        <Gtk.Overlay widthRequest={size} heightRequest={size}>
-            <Gtk.DrawingArea
+        <overlay widthRequest={size} heightRequest={size} valign={Gtk.Align.CENTER}>
+            <drawingarea
                 widthRequest={size}
                 heightRequest={size}
                 $={(self) => {
                     self.set_draw_func(draw)
-                    self.queue_draw()
+                    onCleanup(value.subscribe(() => self.queue_draw()))
                 }}
             />
-            <label
-                label={`${Math.round(value)}`}
-                class="cp-value"
+            <image
+                $type="overlay"
+                iconName={iconName}
+                pixelSize={Math.round(size * 0.48)}
                 halign={Gtk.Align.CENTER}
                 valign={Gtk.Align.CENTER}
-                $type="overlay"
             />
-        </Gtk.Overlay>
+        </overlay>
     )
 }

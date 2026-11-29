@@ -1,20 +1,42 @@
-import Mpris from "gi://AstalMpris"
-import { setPersistentMode } from "../../state/island/actions/persistentMode"
-import { islandMode } from "../../state/island/selectors"
+import { MEDIA_IDLE_DELAY_MS } from "../../constans"
+import { isPlaying } from "../../state/island/actions/media"
+import { baseMode, hovering, pinned, setBaseMode } from "../../state/island/store"
 
-export const checkPlayback = (mpris: Mpris.Mpris) => {
-    const players = mpris.get_players()
-    const playing = players.find(
-        (p) => p.playback_status === Mpris.PlaybackStatus.PLAYING
-    )
+let wasPlaying = false
+/** Playback started and the island has not switched to it yet. */
+let waiting = false
+let idleTimeout: ReturnType<typeof setTimeout> | null = null
 
-    if (playing && islandMode() === "idle") {
-        console.log("Media playing, setting persistent mode to media")
-        return setPersistentMode("media")
-    }
+const goIdle = () => {
+    idleTimeout = null
+    if (isPlaying.peek() || baseMode.peek() !== "media") return
 
-    if (!playing && islandMode() === "media") {
-        console.log("No media playing, setting persistent mode to idle")
-        return setPersistentMode("idle")
-    }
+    // do not take the player away while it is being used
+    if (hovering.peek() || pinned.peek()) scheduleIdle()
+    else setBaseMode("idle")
 }
+
+const scheduleIdle = () => {
+    if (idleTimeout) clearTimeout(idleTimeout)
+    idleTimeout = setTimeout(goIdle, MEDIA_IDLE_DELAY_MS)
+}
+
+const showMedia = () => {
+    if (!waiting || hovering.peek() || pinned.peek()) return
+    waiting = false
+    if (isPlaying.peek() && baseMode.peek() === "idle") setBaseMode("media")
+}
+
+/** React only when playback starts or stops, so a manual mode change wins. */
+export const checkPlayback = () => {
+    const playing = isPlaying.peek()
+    if (playing === wasPlaying) return
+    wasPlaying = playing
+
+    waiting = playing && baseMode.peek() === "idle"
+    if (playing) showMedia()
+    else scheduleIdle()
+}
+
+// playback may start under the mouse; switch once it leaves
+hovering.subscribe(showMedia)

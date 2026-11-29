@@ -1,0 +1,23 @@
+$font: "Inter Variable", "Inter", system-ui, sans-serif;
+
+$bg: #000000;
+$text: #ffffff;
+$text-dim: rgba(255, 255, 255, 0.58);
+$surface: rgba(255, 255, 255, 0.09);
+$surface-hover: rgba(255, 255, 255, 0.16);
+$border: rgba(255, 255, 255, 0.09);
+// taken from the wallpaper
+$accent: #fb9019;
+$accent-mid: #d9580f;
+// behind white text: dark enough to read it
+$accent-fill: #c44e0c;
+$danger: #ff453a;
+$gain: #30d158;
+
+$radius-s: 10px;
+$radius-m: 16px;
+$radius-compact: 18px;
+$radius-expanded: 30px;
+
+$fast: 140ms ease-out;
+$slow: 280ms cubic-bezier(0.2, 0.9, 0.3, 1);

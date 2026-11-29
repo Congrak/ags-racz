@@ -1,0 +1,66 @@
+@use "./tokens" as *;
+
+window.Reveal {
+  background: transparent;
+}
+
+window.Dimmer {
+  background-color: black;
+}
+
+window.Bar {
+  background: transparent;
+  color: $text;
+  font-family: $font;
+  font-size: 13px;
+
+  // start clean instead of fighting the Adwaita theme
+  button {
+    background: none;
+    border: none;
+    box-shadow: none;
+    outline: none;
+    color: inherit;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    font-weight: inherit;
+    transition: background-color $fast, opacity $fast;
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+    }
+  }
+
+  .dim {
+    color: $text-dim;
+  }
+
+  .small {
+    font-size: 11px;
+  }
+
+  .title {
+    font-weight: 600;
+  }
+
+  .big {
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .huge {
+    font-size: 34px;
+    font-weight: 700;
+    font-feature-settings: "tnum";
+  }
+
+  .clock {
+    font-weight: 600;
+    font-feature-settings: "tnum";
+  }
+}

@@ -1,43 +1,67 @@
+import { For, With } from "ags"
 import { Gtk } from "ags/gtk4"
-import { getCurrentWeek } from "../../../utils/getCurrentWeek"
-import { getWeatherInfo } from "../../../utils/getWeatherInfo"
+import { createPoll } from "ags/time"
+import { Spinner } from "../../../components/spinner"
+import type { WeatherData } from "../../../globalTypes"
+import { weatherData } from "../../../state/island/actions/weatherData"
 import { getFormattedDate } from "../../../utils/getFormattedDate"
-import { getFormattedTime } from "../../../utils/getFormattedTime"
-import type { CalendarWeatherProps } from "../../../globalTypes"
+import { getTime } from "../../../utils/getTIme"
+import { getWeatherInfo } from "../../../utils/getWeatherInfo"
+import { Calendar } from "../calendar"
 
-export const CalendarWeather = ({ temperature, weatherCode }: CalendarWeatherProps) => {
-    const week = getCurrentWeek()
-    const weather = getWeatherInfo(weatherCode)
+const CurrentWeather = ({ data }: { data: WeatherData }) => {
+    const info = getWeatherInfo(data.weatherCode, data.isDay)
 
     return (
-        <box orientation={Gtk.Orientation.VERTICAL} class="calendar-weather">
-            <box orientation={Gtk.Orientation.HORIZONTAL}>
+        <box spacing={10} valign={Gtk.Align.CENTER}>
+            <image iconName={info.iconName} pixelSize={28} />
+            <box orientation={Gtk.Orientation.VERTICAL}>
+                <label class="big" label={`${Math.round(data.temperature)}°`} halign={Gtk.Align.START} />
+                <label class="dim small" label={info.label} halign={Gtk.Align.START} />
+            </box>
+        </box>
+    )
+}
+
+const Forecast = () => {
+    const days = weatherData((data) => [...(data?.forecast ?? [])])
+
+    return (
+        <box class="card forecast" homogeneous visible={days((list) => list.length > 0)}>
+            <For each={days}>
+                {(day) => (
+                    <box orientation={Gtk.Orientation.VERTICAL} spacing={4}>
+                        <label class="dim small" label={day.label} />
+                        <image iconName={getWeatherInfo(day.weatherCode).iconName} pixelSize={16} />
+                        <label class="small" label={`${Math.round(day.max)}°`} />
+                        <label class="dim small" label={`${Math.round(day.min)}°`} />
+                    </box>
+                )}
+            </For>
+        </box>
+    )
+}
+
+export const CalendarWeather = () => {
+    const time = createPoll(getTime(), 1000, getTime)
+    const date = createPoll(getFormattedDate(), 1000, () => getFormattedDate())
+
+    return (
+        <box class="panel" orientation={Gtk.Orientation.VERTICAL} spacing={14} widthRequest={320}>
+            <box>
                 <box orientation={Gtk.Orientation.VERTICAL} hexpand>
-                    <label label={getFormattedDate()} halign={Gtk.Align.START} class="cw-date" />
-                    <label label={getFormattedTime()} halign={Gtk.Align.START} class="cw-time" />
+                    <label class="huge" label={time} halign={Gtk.Align.START} />
+                    <label class="dim" label={date} halign={Gtk.Align.START} />
                 </box>
-                <box orientation={Gtk.Orientation.HORIZONTAL} valign={Gtk.Align.CENTER}>
-                    <image iconName={weather.iconName} pixelSize={20} class="cw-icon" />
-                    <box orientation={Gtk.Orientation.VERTICAL}>
-                        <label label={`${Math.round(temperature)}°`} class="cw-temp" />
-                        <label label={weather.label} class="cw-condition" />
-                    </box>
+                <Spinner size={18} visible={weatherData((data) => data === null)} />
+                <box>
+                    <With value={weatherData}>
+                        {(data) => data && <CurrentWeather data={data} />}
+                    </With>
                 </box>
             </box>
-
-            <box class="cw-divider" />
-
-            <box orientation={Gtk.Orientation.HORIZONTAL} class="cw-week">
-                {week.map((day) => (
-                    <box orientation={Gtk.Orientation.VERTICAL} hexpand halign={Gtk.Align.CENTER}>
-                        <label label={day.label} class="cw-day-label" />
-                        <label
-                            label={String(day.date)}
-                            class={day.isToday ? "cw-day-number cw-day-today" : "cw-day-number"}
-                        />
-                    </box>
-                ))}
-            </box>
+            <Forecast />
+            <Calendar />
         </box>
     )
 }

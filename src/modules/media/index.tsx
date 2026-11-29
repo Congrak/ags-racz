@@ -1,48 +1,19 @@
-import { createComputed, With } from "ags"
-import Mpris from "gi://AstalMpris"
+import { Gtk } from "ags/gtk4"
+import Pango from "gi://Pango"
+import { Cover } from "../../components/cover"
+import { media } from "../../state/island/actions/media"
 import { IdleBars } from "./idleBars"
-import { MediaManager } from "./mediaManager"
-import { useHover } from "../../hooks/useHover"
 
-
-export const Media = () => {
-    const mpris = Mpris.get_default()
-    const { isHovered, bind } = useHover()
-
-    const player = createComputed(() => {
-        const players = mpris.get_players()
-        if (players.length === 0) return null
-
-        const playing = players.find((p) => p.playback_status === Mpris.PlaybackStatus.PLAYING)
-        return playing ?? players[0]
-    })
-
-    return (
-        <box
-            class="media-wrapper"
-            $={bind}
-        >
-            <With value={player}>
-                {(p) => {
-                    if (!p) {
-                        return <label label="No player" />
-                    }
-                    return (
-                        <box class="media-content">
-                            <With value={isHovered}>
-                                {(hovered) =>
-                                    hovered ?
-                                        (
-                                            <MediaManager p={p} />
-                                        ) : (
-                                            <IdleBars />
-                                        )
-                                }
-                            </With>
-                        </box>
-                    )
-                }}
-            </With>
-        </box>
-    )
-}
+/** Compact view: cover, title and bars. */
+export const Media = () => (
+    <box class="compact" spacing={10}>
+        <Cover size={20} />
+        <label
+            label={media((m) => m?.title ?? "Nothing playing")}
+            ellipsize={Pango.EllipsizeMode.END}
+            maxWidthChars={22}
+            valign={Gtk.Align.CENTER}
+        />
+        <IdleBars />
+    </box>
+)

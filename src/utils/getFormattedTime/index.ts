@@ -1,2 +1,5 @@
-export const getFormattedTime = (): string =>
-    new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })
+/** Seconds to m:ss */
+export const getFormattedLength = (seconds: number): string => {
+    const total = Math.max(0, Math.floor(seconds))
+    return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`
+}

@@ -1,3 +1,4 @@
 import { createState } from "ags"
 
-export const [brightness, setBrightness] = createState(0)
+/** 0 to 1, or null when the machine has no backlight. */
+export const [brightness, setBrightness] = createState<number | null>(null)

@@ -1,0 +1,131 @@
+@use "./tokens" as *;
+
+window.Bar {
+  .icon-button {
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 16px;
+
+    &:hover {
+      background-color: $surface-hover;
+    }
+
+    &.primary {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 22px;
+      background-color: $text;
+      color: $bg;
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.85);
+      }
+    }
+  }
+
+  .flat {
+    padding: 2px 6px;
+    border-radius: $radius-s;
+
+    &:hover {
+      background-color: $surface;
+    }
+  }
+
+  .row {
+    padding: 10px 12px;
+    border-radius: $radius-s;
+
+    &:hover {
+      background-color: $surface;
+    }
+
+    &.active {
+      background-color: $surface-hover;
+    }
+  }
+
+  .search {
+    min-height: 40px;
+    padding: 0 12px;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    border-radius: $radius-m;
+    background-color: $surface;
+    color: $text;
+    caret-color: $accent;
+
+    image {
+      color: $text-dim;
+      margin-right: 8px;
+    }
+  }
+
+  scale {
+    padding: 8px 0;
+    min-height: 0;
+
+    trough {
+      min-height: 6px;
+      border: none;
+      border-radius: 3px;
+      background-color: $surface-hover;
+    }
+
+    highlight {
+      min-height: 6px;
+      border: none;
+      border-radius: 3px;
+      background-color: $accent-mid;
+      background-image: linear-gradient(to right, $accent-mid, $accent);
+    }
+
+    slider {
+      min-width: 14px;
+      min-height: 14px;
+      margin: -4px;
+      border: none;
+      border-radius: 7px;
+      background-color: $text;
+      box-shadow: none;
+    }
+
+    // only shows a value, so it has no knob
+    &.meter slider {
+      min-width: 0;
+      min-height: 0;
+      margin: 0;
+      opacity: 0;
+    }
+
+    &.muted highlight {
+      background-image: none;
+      background-color: $text-dim;
+    }
+  }
+
+  switch {
+    border: none;
+    background-color: $surface-hover;
+
+    &:checked {
+      background-color: $accent-mid;
+    }
+
+    slider {
+      border: none;
+      box-shadow: none;
+      background-color: $text;
+    }
+  }
+
+  scrollbar {
+    background: transparent;
+    border: none;
+  }
+}
+
+tooltip {
+  border-radius: $radius-s;
+}
