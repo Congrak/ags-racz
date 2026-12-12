@@ -1,7 +1,7 @@
 import Gdk from "gi://Gdk?version=4.0"
 import Gio from "gi://Gio"
 import GLib from "gi://GLib"
-import type { NotificationInfo } from "../../globalTypes"
+import type { NotificationAction, NotificationInfo } from "../../globalTypes"
 import {
     addNotification,
     notifications,
@@ -52,6 +52,8 @@ const enum CloseReason {
 type Hints = Record<string, GLib.Variant>
 
 let lastId = 0
+/** What to do for the notifications of the island itself. */
+const handlers = new Map<number, () => void>()
 
 const textureFromPath = (path: string): Gdk.Texture | null => {
     try {
@@ -120,6 +122,8 @@ const server = {
     ): number {
         const id = replacesId > 0 ? replacesId : ++lastId
         lastId = Math.max(lastId, id)
+        // the island already shows its own, with a preview
+        if (/flameshot/i.test(appName) && /saved as/i.test(`${summary} ${body}`)) return id
 
         const notification: NotificationInfo = {
             id,
@@ -150,6 +154,7 @@ const exported = Gio.DBusExportedObject.wrapJSObject(XML, server)
 
 const close = (id: number, reason: CloseReason) => {
     removeNotification(id)
+    handlers.delete(id)
     exported.emit_signal("NotificationClosed", new GLib.Variant("(uu)", [id, reason]))
 }
 
@@ -158,6 +163,7 @@ export const dismiss = (id: number) => close(id, CloseReason.Dismissed)
 export const dismissAll = () => notifications.peek().forEach((n) => dismiss(n.id))
 
 export const invokeAction = (id: number, action: string) => {
+    handlers.get(id)?.()
     exported.emit_signal("ActionInvoked", new GLib.Variant("(us)", [id, action]))
     dismiss(id)
 }
@@ -167,6 +173,37 @@ export const notify = (summary: string, body: string, iconName: string, urgent =
     server.Notify("System", 0, iconName, summary, body, [], {
         urgency: GLib.Variant.new_byte(urgent ? 2 : 1),
     }, -1)
+
+interface OwnNotification {
+    appName: string
+    summary: string
+    body: string
+    iconName: string
+    preview?: Gdk.Texture
+    actions: NotificationAction[]
+    /** Not kept in the list. */
+    transient?: boolean
+    timeout?: number
+    /** Any of its actions, or a click on it. */
+    onAction: () => void
+}
+
+/** Like notify, with a picture and something to do. */
+export const notifyWith = ({ onAction, ...content }: OwnNotification) => {
+    const id = ++lastId
+    handlers.set(id, onAction)
+    addNotification({
+        transient: false,
+        timeout: -1,
+        ...content,
+        id,
+        texture: null,
+        hasDefaultAction: true,
+        urgent: false,
+        time: getTime(),
+    })
+    return id
+}
 
 export const startNotificationServer = () => {
     exported.export(Gio.DBus.session, PATH)

@@ -2,10 +2,11 @@ import cairo from "gi://cairo"
 import { createBinding, createComputed, onCleanup } from "ags"
 import { Astal, Gdk, Gtk } from "ags/gtk4"
 import app from "ags/gtk4/app"
-import { MODAL_MODES, WINDOW_HEIGHT, WINDOW_WIDTH } from "../constans"
+import { EDGE_HEIGHT, EDGE_WIDTH, MODAL_MODES, WINDOW_HEIGHT, WINDOW_WIDTH } from "../constans"
 import { useHover } from "../hooks/useHover"
 import { usePointerCursor } from "../hooks/usePointerCursor"
 import { hyprland } from "../service/hyprland"
+import { fullscreenMonitors } from "../state/island/actions/fullscreen"
 import { toast, toastDuration } from "../state/island/actions/notifications"
 import { collapse, release } from "../state/island/actions/persistentMode"
 import { clearTempMode, holdTempMode, resumeTempMode } from "../state/island/actions/tempMode"
@@ -14,9 +15,10 @@ import { IslandContent } from "./islandContent"
 
 /**
  * The window is transparent and never resizes, which keeps the animation
- * smooth. Clicks must go through it everywhere except on the island.
+ * smooth. Clicks must go through it everywhere except on the island, or on a
+ * thin strip at the edge while it is tucked. Returns how to update it.
  */
-const limitInputTo = (window: Gtk.Window, getIsland: () => Gtk.Widget | null) => {
+const limitInputTo = (window: Gtk.Window, getIsland: () => Gtk.Widget | null, isTucked: () => boolean) => {
     let last = ""
 
     const update = () => {
@@ -30,7 +32,7 @@ const limitInputTo = (window: Gtk.Window, getIsland: () => Gtk.Widget | null) =>
         const x = Math.floor(bounds.get_x())
         const y = Math.floor(bounds.get_y())
         const width = Math.ceil(bounds.get_width())
-        const height = Math.ceil(bounds.get_height())
+        const height = isTucked() ? EDGE_HEIGHT - y : Math.ceil(bounds.get_height())
         const key = `${x},${y},${width},${height}`
         if (key === last) return
         last = key
@@ -59,6 +61,12 @@ const limitInputTo = (window: Gtk.Window, getIsland: () => Gtk.Widget | null) =>
     })
     // the window is created visible, so it may be mapped already
     if (window.get_mapped()) attach()
+
+    return () => {
+        update()
+        // the new region is only sent with the next frame
+        window.queue_draw()
+    }
 }
 
 const onHover = (hovered: boolean) => {
@@ -91,6 +99,13 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
         return pinned() ? Astal.Keymode.ON_DEMAND : Astal.Keymode.NONE
     })
 
+    const isCovered = fullscreenMonitors((monitors) => monitors.has(gdkmonitor.connector ?? ""))
+    /** Over a fullscreen window it only shows with the mouse or when opened with a key. */
+    const isTucked = createComputed(() => {
+        if (!isCovered() || isHovered()) return false
+        return !(isActive() && (pinned() || MODAL_MODES.has(baseMode()) || passwordFor() !== null))
+    })
+
     onCleanup(isHovered.subscribe(() => onHover(isHovered.peek())))
 
     const onKey = (_controller: Gtk.EventControllerKey, key: number) => {
@@ -107,7 +122,8 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
             class="Bar"
             gdkmonitor={gdkmonitor}
             anchor={Astal.WindowAnchor.TOP}
-            layer={Astal.Layer.TOP}
+            // fullscreen windows cover the top layer
+            layer={isCovered((covered) => (covered ? Astal.Layer.OVERLAY : Astal.Layer.TOP))}
             exclusivity={Astal.Exclusivity.NORMAL}
             keymode={keymode}
             application={app}
@@ -117,7 +133,8 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
                 keys.connect("key-pressed", onKey)
                 self.add_controller(keys)
                 usePointerCursor(self)
-                limitInputTo(self, () => island)
+                const updateInput = limitInputTo(self, () => island, () => isTucked.peek())
+                onCleanup(isTucked.subscribe(updateInput))
                 onCleanup(() => self.destroy())
             }}
         >
@@ -126,12 +143,13 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
                     hexpand
                     halign={Gtk.Align.CENTER}
                     valign={Gtk.Align.START}
+                    widthRequest={isCovered((covered) => (covered ? EDGE_WIDTH : -1))}
                     $={(self) => {
                         island = self
                         bind(self)
                     }}
                 >
-                    <IslandContent isHovered={isHovered} isActive={isActive} />
+                    <IslandContent isHovered={isHovered} isActive={isActive} isTucked={isTucked} />
                 </box>
             </box>
         </window>

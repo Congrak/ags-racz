@@ -5,6 +5,7 @@ import { dismiss, invokeAction } from "../../service/notifd"
 import { IconButton } from "../iconButton"
 
 const ICON = 32
+const PREVIEW_HEIGHT = 160
 const FALLBACK = "preferences-system-notifications-symbolic"
 
 const Icon = ({ n }: { n: NotificationInfo }) => (
@@ -50,7 +51,13 @@ const Text = ({ n }: { n: NotificationInfo }) => (
     </box>
 )
 
-export const NotificationCard = ({ n }: { n: NotificationInfo }) => (
+interface NotificationCardProps {
+    n: NotificationInfo
+    /** Show its picture, when it has one. */
+    withPreview?: boolean
+}
+
+export const NotificationCard = ({ n, withPreview = false }: NotificationCardProps) => (
     <box
         class={n.urgent ? "notification urgent" : "notification"}
         orientation={Gtk.Orientation.VERTICAL}
@@ -70,6 +77,13 @@ export const NotificationCard = ({ n }: { n: NotificationInfo }) => (
             <Text n={n} />
             <IconButton iconName="window-close-symbolic" tooltip="Dismiss" size={12} onClicked={() => dismiss(n.id)} />
         </box>
+        {withPreview && n.preview ? (
+            // an overlay does not grow with the size of the picture
+            <overlay class="preview" overflow={Gtk.Overflow.HIDDEN}>
+                <box heightRequest={PREVIEW_HEIGHT} />
+                <Gtk.Picture $type="overlay" paintable={n.preview} contentFit={Gtk.ContentFit.COVER} canShrink />
+            </overlay>
+        ) : <box visible={false} />}
         <box class="actions" spacing={8} homogeneous visible={n.actions.length > 0}>
             {n.actions.map((action) => (
                 <button class="action" onClicked={() => invokeAction(n.id, action.id)}>

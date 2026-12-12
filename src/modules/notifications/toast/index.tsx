@@ -13,7 +13,7 @@ export const Toast = () => (
         propagateNaturalHeight
     >
         <box class="panel toast" widthRequest={360}>
-            <With value={toast}>{(n) => n && <NotificationCard n={n} />}</With>
+            <With value={toast}>{(n) => n && <NotificationCard n={n} withPreview />}</With>
         </box>
     </scrolledwindow>
 )

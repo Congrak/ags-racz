@@ -4,6 +4,7 @@ import { setAmountsHidden } from "../state/island/actions/portfolio"
 import { cycleMode } from "../state/island/actions/cycleMode"
 import { collapse, toggleMode } from "../state/island/actions/persistentMode"
 import { baseMode, menuPage, pinned, setMenuPage } from "../state/island/store"
+import { onClaudeEvent } from "../watchers/claudeWatcher"
 import type { MenuPage } from "../globalTypes"
 
 /** Open the control center in one of its pages. */
@@ -25,6 +26,7 @@ const COMMANDS: Readonly<Record<string, () => void>> = {
     "toggle-notifications": () => toggleMode("notifications"),
     "toggle-portfolio": () => toggleMode("portfolio"),
     "toggle-amounts": () => setAmountsHidden((hidden) => !hidden),
+    "toggle-claude": () => toggleMode("claude"),
     "toggle-calendar": () => toggleMode("idle"),
     "toggle-power": () => toggleMode("power"),
     "toggle-dnd": () => setDoNotDisturb(!doNotDisturb.peek()),
@@ -36,6 +38,12 @@ const COMMANDS: Readonly<Record<string, () => void>> = {
 }
 
 export const handleRequest = (request: string[], respond: (response: string) => void) => {
+    // from Claude Code, with what happened
+    if (request[0] === "claude") {
+        onClaudeEvent(request.slice(1))
+        return respond("ok")
+    }
+
     const command = COMMANDS[request[0]]
     if (!command) return respond(`unknown command, use one of: ${Object.keys(COMMANDS).join(", ")}`)
 

@@ -4,4 +4,6 @@ import { createState } from "ags"
 export const [bluetoothState, setBluetoothState] = createState<{
     enabled: boolean
     connected: string | null
+    /** Icon of the connected device. */
+    iconName: string
 } | null>(null)

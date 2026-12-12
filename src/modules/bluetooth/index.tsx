@@ -86,7 +86,7 @@ export const BluetoothPage = () => {
     const devices = createBinding(bluetooth, "devices")
     const enabled = bluetoothState((state) => state?.enabled ?? false)
 
-    // a device changes section when it is paired, so watch all of them
+    // a device changes section when it is paired or connected, so watch all of them
     const [revision, setRevision] = createState(0)
     const bump = () => setRevision((n) => n + 1)
     const watched = new WeakSet<Bluetooth.Device>()
@@ -95,6 +95,7 @@ export const BluetoothPage = () => {
             if (watched.has(device)) return
             watched.add(device)
             device.connect("notify::paired", bump)
+            device.connect("notify::connected", bump)
             device.connect("notify::name", bump)
         })
     devices.subscribe(watch)
@@ -104,9 +105,9 @@ export const BluetoothPage = () => {
         revision()
         return enabled() ? devices() : []
     })
-    const paired = visible((list) => list.filter((device) => device.paired))
+    const paired = visible((list) => list.filter((device) => device.paired || device.connected))
     // without a name it is only a number, nothing anybody wants to pick
-    const nearby = visible((list) => list.filter((device) => !device.paired && device.name))
+    const nearby = visible((list) => list.filter((device) => !device.paired && !device.connected && device.name))
     const isEmpty = createComputed(() => paired().length + nearby().length === 0)
 
     return (

@@ -1,3 +1,4 @@
+import { SCREENSHOTS_DIR } from "../../constans"
 import { collapse } from "../../state/island/actions/persistentMode"
 import { shell } from "../../utils/run"
 
@@ -15,7 +16,7 @@ export const logout = closeAnd(
 )
 
 // the delay lets the island close so it is not in the picture
-export const screenshot = closeAnd("sleep 0.5; flameshot gui -p \"$HOME/Pictures/Screenshots/\"")
+export const screenshot = closeAnd(`sleep 0.5; flameshot gui -p "${SCREENSHOTS_DIR}/"`)
 
 export const toggleRecording = closeAnd(
     "pgrep -x wf-recorder >/dev/null && pkill -INT -x wf-recorder || " +

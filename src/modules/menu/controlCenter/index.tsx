@@ -8,6 +8,7 @@ import { IconButton } from "../../../components/iconButton"
 import { TRANSITION_MS } from "../../../constans"
 import { nextProfile, refreshProfile, switchingProfile } from "../../../service/asus"
 import { lock, screenshot, toggleRecording } from "../../../service/session"
+import { outputInfo } from "../../../service/audio"
 import { switchingBluetooth, toggleBluetooth } from "../../../service/bluetooth"
 import { setWifiEnabled, switchingWifi } from "../../../service/wifi"
 import { bluetoothState } from "../../../state/island/actions/bluetooth"
@@ -30,6 +31,7 @@ const PROFILE_ICONS: Readonly<Record<string, string>> = {
 }
 
 const IDLE = createState(false)[0]
+const NO_OUTPUT = createState("Unavailable")[0]
 
 interface TileProps {
     title: string
@@ -72,6 +74,9 @@ const onOff = (on: boolean) => (on ? "On" : "Off")
 
 const Tiles = () => {
     const audio = Wp.get_default()?.audio
+    // always the same object: it follows whichever output is the default
+    const speaker = audio?.defaultSpeaker
+    const output = speaker ? outputInfo(speaker) : null
 
     return (
         <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
@@ -114,15 +119,25 @@ const Tiles = () => {
                     }}
                 />
             </box>
-            <Tile
-                title="Power mode"
-                subtitle={profile((name) => name ?? "")}
-                iconName={profile((name) => PROFILE_ICONS[name ?? ""] ?? "power-profile-balanced-symbolic")}
-                active={profile((name) => name === "Performance")}
-                visible={profile((name) => name !== null)}
-                busy={switchingProfile}
-                onClicked={nextProfile}
-            />
+            <box spacing={8} homogeneous>
+                <Tile
+                    title="Sound output"
+                    subtitle={output ? output((o) => o.name) : NO_OUTPUT}
+                    iconName={output ? output((o) => o.iconName) : "audio-volume-muted-symbolic"}
+                    active={IDLE}
+                    onClicked={() => setMenuPage("audio")}
+                    onMore={() => setMenuPage("audio")}
+                />
+                <Tile
+                    title="Power mode"
+                    subtitle={profile((name) => name ?? "")}
+                    iconName={profile((name) => PROFILE_ICONS[name ?? ""] ?? "power-profile-balanced-symbolic")}
+                    active={profile((name) => name === "Performance")}
+                    visible={profile((name) => name !== null)}
+                    busy={switchingProfile}
+                    onClicked={nextProfile}
+                />
+            </box>
         </box>
     )
 }

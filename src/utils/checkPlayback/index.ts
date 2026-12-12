@@ -1,5 +1,6 @@
 import { MEDIA_IDLE_DELAY_MS } from "../../constans"
 import { isPlaying } from "../../state/island/actions/media"
+import { restMode } from "../../state/island/actions/persistentMode"
 import { baseMode, hovering, pinned, setBaseMode } from "../../state/island/store"
 
 let wasPlaying = false
@@ -13,7 +14,7 @@ const goIdle = () => {
 
     // do not take the player away while it is being used
     if (hovering.peek() || pinned.peek()) scheduleIdle()
-    else setBaseMode("idle")
+    else setBaseMode(restMode())
 }
 
 const scheduleIdle = () => {

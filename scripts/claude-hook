@@ -1,0 +1,23 @@
+#!/bin/sh
+# Claude Code hook: tells the island what a session is doing.
+# Only the event, the session, its process and its folder are sent: never
+# prompts, commands or answers. It must never get in the way of Claude.
+
+# headless runs (claude -p) have no terminal to go back to
+[ "$CLAUDE_CODE_ENTRYPOINT" = cli ] || exit 0
+
+# one value per line; subagents are part of the session that started them
+fields=$(jq -r 'select(.agent_id == null) | .hook_event_name, .session_id, (.tool_name // "-"), .cwd' 2>/dev/null)
+[ -n "$fields" ] || exit 0
+
+{
+    read -r event
+    read -r session
+    read -r tool
+    read -r cwd
+} <<END
+$fields
+END
+
+timeout 2 ags request claude "$event" "$session" "${CLAUDE_PID:-$PPID}" "${CLAUDE_PROJECT_DIR:-$cwd}" "$tool" >/dev/null 2>&1
+exit 0

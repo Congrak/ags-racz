@@ -6,10 +6,10 @@ import type NM from "gi://NM"
 export type FormatTime = string
 
 /** Modes the user can stay in. */
-export type BaseMode = "idle" | "media" | "menu" | "notifications" | "portfolio" | "launcher" | "power"
+export type BaseMode = "idle" | "media" | "menu" | "notifications" | "portfolio" | "recording" | "claude" | "launcher" | "power"
 
 /** Modes that show up for a moment and then go away. */
-export type TempMode = "workspace" | "osd" | "toast"
+export type TempMode = "workspace" | "osd" | "device" | "toast"
 
 export type IslandMode = BaseMode | TempMode
 
@@ -110,6 +110,27 @@ export interface OsdInfo {
     readonly value: number
 }
 
+export interface DeviceInfo {
+    readonly name: string
+    readonly iconName: string
+    readonly connected: boolean
+    /** From 0 to 100, or null when it is not reported. */
+    readonly battery: number | null
+}
+
+export type ClaudeStatus = "working" | "waiting" | "idle"
+
+export interface ClaudeSession {
+    readonly id: string
+    readonly pid: number
+    readonly name: string
+    readonly status: ClaudeStatus
+    /** When it was asked to do something. */
+    readonly since: number
+    /** When the status changed. */
+    readonly changed: number
+}
+
 export interface NotificationAction {
     readonly id: string
     readonly label: string
@@ -122,6 +143,8 @@ export interface NotificationInfo {
     readonly body: string
     readonly iconName: string
     readonly texture: Gdk.Texture | null
+    /** A wide picture, shown in the pop-up. */
+    readonly preview?: Gdk.Texture
     readonly actions: readonly NotificationAction[]
     readonly hasDefaultAction: boolean
     readonly urgent: boolean

@@ -36,7 +36,7 @@ export const NotificationList = () => {
                 propagateNaturalHeight
                 maxContentHeight={MAX_HEIGHT}
             >
-                <box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
+                <box class="notification-list" orientation={Gtk.Orientation.VERTICAL} spacing={8}>
                     <For each={notifications}>{(n) => <NotificationCard n={n} />}</For>
                 </box>
             </scrolledwindow>

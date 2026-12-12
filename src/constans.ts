@@ -1,3 +1,4 @@
+import GLib from "gi://GLib?version=2.0"
 import type { BaseMode, FormatTime, WeatherInfo } from "./globalTypes"
 
 export const FORMAT_TIME: FormatTime = "%H:%M"
@@ -14,23 +15,31 @@ export const TRANSITION_MS = 280
 export const HOVER_OPEN_MS = 120
 export const HOVER_CLOSE_MS = 350
 
+/** Over a fullscreen window the island hides; touching this strip shows it. */
+export const EDGE_WIDTH = 260
+export const EDGE_HEIGHT = 3
+export const FULLSCREEN_SETTLE_MS = 60
+
 // ---------------------------------------------------------------- Modes
 export const MODE_CYCLE: readonly BaseMode[] = ["idle", "menu", "media", "notifications", "portfolio"]
 
 /** Modes that have a compact and an expanded view. */
-export const EXPANDABLE_MODES: ReadonlySet<string> = new Set(MODE_CYCLE)
+export const EXPANDABLE_MODES: ReadonlySet<string> = new Set([...MODE_CYCLE, "recording", "claude"])
 
 /** Modes that take the keyboard and only show on the focused monitor. */
 export const MODAL_MODES: ReadonlySet<string> = new Set(["launcher", "power"])
 
 export const WORKSPACE_MS = 1600
 export const OSD_MS = 1600
+export const DEVICE_MS = 3500
 export const TOAST_MS = 5000
 export const TOAST_URGENT_MS = 15000
 export const MEDIA_IDLE_DELAY_MS = 4000
 
 /** Watchers fire a lot of "changes" while starting; stay quiet until then. */
 export const STARTUP_QUIET_MS = 2500
+
+export const SCREENSHOTS_DIR = `${GLib.get_home_dir()}/Pictures/Screenshots`
 
 // ---------------------------------------------------------------- Opening windows
 /** First a bright line crosses the window, then it opens. */
@@ -43,6 +52,8 @@ export const REVEAL_MIN_HEIGHT = 160
 export const MAX_NOTIFICATIONS = 50
 export const MAX_LAUNCHER_RESULTS = 6
 export const VISUALIZER_BARS = 6
+/** Quiet apps can be raised over 100%. */
+export const MAX_APP_VOLUME = 1.5
 export const LOW_BATTERY_LEVELS: readonly number[] = [20, 10, 5]
 
 // ---------------------------------------------------------------- Launcher
@@ -69,6 +80,12 @@ export const PORTFOLIO_SETTLE_MS = 800
 export const PORTFOLIO_RETRY_MS = 2 * 60_000
 /** Time to approve a request in the Webull app. */
 export const VERIFY_TIMEOUT_MS = 3 * 60_000
+
+// ---------------------------------------------------------------- Claude Code
+/** A quick answer is not worth a pop-up. */
+export const CLAUDE_DONE_MIN_MS = 10_000
+/** Give its hooks time to arrive before trusting the session file. */
+export const CLAUDE_GRACE_MS = 2000
 
 // ---------------------------------------------------------------- Weather
 export const WEATHER_API_URL = "https://api.open-meteo.com/v1/forecast"

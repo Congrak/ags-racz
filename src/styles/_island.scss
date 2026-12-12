@@ -5,7 +5,13 @@
   background-color: $bg;
   border-radius: $radius-compact;
   box-shadow: inset 0 0 0 1px $border;
-  transition: border-radius $slow;
+  transition: border-radius $slow, opacity $fast, transform $slow;
+
+  // above the screen, while a fullscreen window is in front
+  &.tucked {
+    opacity: 0;
+    transform: translateY(-60px);
+  }
 
   &.expanded {
     border-radius: $radius-expanded;
@@ -30,6 +36,23 @@
   min-height: 6px;
   border-radius: 3px;
   background-color: $accent;
+}
+
+.claude-waiting {
+  color: $accent;
+  font-weight: 600;
+}
+
+.rec-dot {
+  min-width: 10px;
+  min-height: 10px;
+  border-radius: 5px;
+  background-color: $danger;
+  transition: opacity 700ms ease-in-out;
+
+  &.faded {
+    opacity: 0.35;
+  }
 }
 
 .workspaces .dot {

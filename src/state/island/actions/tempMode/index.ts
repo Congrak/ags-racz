@@ -32,6 +32,9 @@ export const showTempMode = (mode: TempMode, duration: number) => {
     // a workspace or volume change must not hide a message being read
     if (tempMode.peek() === "toast" && mode !== "toast") return
 
+    // connecting headphones also changes the volume
+    if (tempMode.peek() === "device" && mode === "osd") return
+
     setTempMode(mode)
     if (hovering.peek() && mode === "toast") holdTempMode()
     else resumeTempMode(duration)
